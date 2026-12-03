@@ -1,0 +1,33 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {calculate,normalize,sensitivity} from '../model.mjs';
+
+test('models delivered margin and irreversible RTO costs separately',()=>{
+ const m=calculate({orders:100,rto:50,salvage:80});
+ assert.equal(m.delivered,232);
+ assert.equal(m.returned,-297);
+ assert.equal(m.expected,-32.5);
+ assert.equal(m.monthly,-3250);
+ assert.equal(m.maxCpa,77.5);
+});
+test('inverts contribution to find break-even RTO',()=>{
+ const {breakEven}=calculate();
+ assert.ok(Math.abs(calculate({rto:breakEven}).expected)<1e-9);
+});
+test('negative contribution even without RTO has no attainable break-even',()=>{
+ assert.equal(calculate({price:0}).breakEven,null);
+});
+test('degenerate outcomes are not reported as a unique threshold',()=>{
+ assert.equal(calculate({price:0,cost:0,codFee:0,reverse:0}).breakEven,null);
+});
+test('normalization rejects empty and nonfinite values, clamps and rounds counts',()=>{
+ const s=normalize({rto:120,salvage:-1,ads:Infinity,price:'',orders:11.6});
+ assert.deepEqual([s.rto,s.salvage,s.ads,s.price,s.orders],[100,0,110,649,12]);
+});
+test('sensitivity includes both endpoints and declines with return rate in the baseline',()=>{
+ const rows=sensitivity();
+ assert.equal(rows.length,11);
+ assert.equal(rows[0].expected,calculate({rto:0}).delivered);
+ assert.equal(rows[10].expected,calculate({rto:100}).returned);
+ assert.ok(rows.every((row,i)=>i===0||row.expected<rows[i-1].expected));
+});
