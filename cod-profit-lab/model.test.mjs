@@ -1,0 +1,12 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {cases,model,exportCsv} from './model.mjs';
+const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-7, a+' != '+b);
+test('baseline reconciles with a manual cost ledger',()=>{const y=model(cases.baseline);close(y.delivered,172.128);close(y.revenue,128923.872);close(y.profit,128923.872 - 47400.288 - 21895.296 - 5101.536 - 43200 - 1200);});
+test('all orders returned means no collections or sales',()=>{const y=model({...cases.baseline,codRto:100,prepaidRto:100,recovery:100});close(y.revenue,0);close(y.product,0);close(y.fees,0);assert.equal(y.breakEvenPrice,null);});
+test('break-even rate yields zero contribution',()=>{const x=cases.baseline;close(model({...x,codRto:model(x).breakEvenRto}).profit,0);});
+test('break-even sale price yields zero contribution',()=>{const x=cases.baseline;close(model({...x,price:model(x).breakEvenPrice}).profit,0);});
+test('no COD makes the COD threshold inapplicable',()=>assert.equal(model({...cases.baseline,cod:0}).breakEvenRto,null));
+test('return spike is worse than baseline, improved mix is better',()=>{assert.ok(model(cases.stress).profit<model(cases.baseline).profit);assert.ok(model(cases.baseline).profit<model(cases.improved).profit);});
+test('rejects nonfinite, fractional orders and out-of-range rates',()=>{for(const p of [{orders:0},{orders:19.5},{codRto:101},{ads:NaN},{price:-3}])assert.throws(()=>model({...cases.baseline,...p}),RangeError);});
+test('CSV exposes inputs and numeric outputs',()=>{const csv=exportCsv(cases.baseline);assert.match(csv,/^metric,value\norders,240/m);assert.match(csv,/profit,-?\d+\.\d{2}/);});
