@@ -1,5 +1,7 @@
 # RTO Lab
 
+**[Open the live demo on Vercel ↗](https://rto-lab.vercel.app/)**
+
 **See what a cash-on-delivery return does to your margin before you ship.**
 
 RTO Lab is an interactive unit-economics model for small commerce operators. A scenario starts with illustrative INR assumptions, not live merchant data. Adjust price, acquisition cost, shipping, recovery and return rate, then inspect exactly which costs change the outcome.
