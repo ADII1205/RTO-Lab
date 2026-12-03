@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Model cash-on-delivery contribution and return-to-origin risk.">
+<title>RTO Lab · COD Margin Simulator</title>
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<header><div class="brand"><span class="mark" aria-hidden="true">↺</span><div>RTO LAB<small>COMMERCE OPERATIONS</small></div></div><span class="version">SIMULATOR / 01</span></header>
+<main>
+<section class="hero"><p class="eyebrow">OPERATING MODEL <span>01 — CASH ON DELIVERY</span></p><h1> Know what a return<br>really costs<span>.</span></h1><p>Stress-test your cash-on-delivery margin before dispatch. Every assumption is visible, editable and exportable.</p></section>
+<div class="workspace">
+<section class="panel controls" aria-labelledby="inputs-heading"><p class="eyebrow">01 / ASSUMPTIONS</p><h2 id="inputs-heading">Model inputs</h2><div class="presets" aria-label="Scenario presets"><button type="button" data-preset="base" aria-pressed="true">Baseline</button><button type="button" data-preset="better" aria-pressed="false">Fewer returns</button><button type="button" data-preset="stress" aria-pressed="false">Stress test</button></div><form id="inputs"></form><p class="note">Recoverable stock means inventory value you can reuse, not cash received on return.</p></section>
+<div class="outputs">
+<section class="metrics" aria-label="Scenario metrics" aria-live="polite">
+<div class="metric"><small>PER DISPATCH</small><strong id="expected">—</strong></div>
+<div class="metric"><small>MONTHLY CONTRIBUTION</small><strong id="monthly">—</strong></div>
+<div class="metric"><small>BREAK-EVEN RTO</small><strong id="breakEven">—</strong></div>
+</section>
+<section class="panel analysis" aria-labelledby="risk-heading"><p class="eyebrow">02 / SENSITIVITY</p><h2 id="risk-heading">Margin under pressure</h2><p class="sub">Contribution per dispatch as return rate changes</p><div id="chart"></div><p id="insight" class="insight"></p><details><summary>View all sensitivity values</summary><table><thead><tr><th scope="col">RTO rate</th><th scope="col">Per dispatch</th><th scope="col">Monthly</th></tr></thead><tbody id="sensitivity"></tbody></table></details></section>
+<section class="panel economics"><p class="eyebrow">03 / COST AUDIT</p><h2>Outcome economics</h2><dl id="audit"></dl><p class="note">Contribution excludes overhead, GST, cash settlement delays and post-delivery refunds.</p><button type="button" id="export">Export scenario CSV ↓</button></section>
+</div></div>
+<footer>RTO LAB <span>·</span> No API keys. No tracking. Illustrative scenarios only.</footer>
+</main><script type="module" src="./app.mjs"></script>
+</body></html>
