@@ -31,6 +31,18 @@ Open http://localhost:8000. Select **Stress test** to compare the same base sell
 
 Recoverable returns retain their inventory value; this is not a refund of cash on shipping. Expected counts can be fractional. Negative acquisition ceilings mean the scenario still loses money with free acquisition. The sensitivity curve holds all non-RTO inputs constant and is available in a keyboard-accessible table.
 
+## Worked default scenario
+
+The model defaults use 100 monthly dispatches, ₹649 selling price, ₹200 product cost, ₹65 forward freight, ₹70 reverse freight, ₹110 acquisition cost, ₹30 COD fee, ₹12 packing, 35% RTO and 95% recoverable stock.
+
+- Shared dispatch cost: ₹65 + ₹110 + ₹12 = ₹187.
+- Delivered contribution: ₹649 − ₹200 − ₹30 − ₹187 = ₹232.
+- Returned contribution: −₹70 − ₹10 unrecoverable stock − ₹187 = −₹267.
+- Expected contribution: 0.65 × ₹232 + 0.35 × (−₹267) = ₹57.35 per dispatch, or ₹5,735 across 100 dispatches.
+- Break-even RTO: ₹232 ÷ ₹499 ≈ 46.49%, holding every other input constant.
+
+These figures are an illustration, not actual merchant margins. A positive expected contribution is not net profit because fixed overhead and other excluded expenses remain.
+
 ## Architecture and deployment
 
 - `model.mjs`: pure validated scenario model, financial outputs and sensitivity series.
