@@ -31,3 +31,17 @@ test('sensitivity includes both endpoints and declines with return rate in the b
  assert.equal(rows[10].expected,calculate({rto:100}).returned);
  assert.ok(rows.every((row,i)=>i===0||row.expected<rows[i-1].expected));
 });
+
+test('recovered inventory reduces only the return-side product loss',()=>{
+ const lost=calculate({salvage:0,rto:100}), recovered=calculate({salvage:100,rto:100});
+ assert.equal(recovered.delivered,lost.delivered);
+ assert.equal(recovered.returned-lost.returned,200);
+ assert.equal(recovered.expected,recovered.returned);
+});
+test('fractional expected order counts reconcile and acquisition ceiling breaks even',()=>{
+ const input={orders:37,rto:25,ads:110};
+ const m=calculate(input);
+ assert.equal(m.deliveredOrders+m.returnedOrders,37);
+ assert.equal(m.returnedOrders,9.25);
+ assert.ok(Math.abs(calculate({...input,ads:m.maxCpa}).expected)<1e-9);
+});
