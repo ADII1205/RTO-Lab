@@ -8,8 +8,9 @@ export const fields = [
  ['salvage','Returned stock recoverable','%',0,100],
 ];
 export function normalize(input={}) {
+ const source=input&&typeof input==='object'&&!Array.isArray(input)?input:{};
  return Object.fromEntries(fields.map(([key,,,min,max])=>{
-  const v=input[key]; const n=typeof v==='number'||(typeof v==='string'&&v.trim()!=='')?Number(v):NaN;
+  const v=Object.hasOwn(source,key)?source[key]:undefined; const n=typeof v==='number'||(typeof v==='string'&&v.trim()!=='')?Number(v):NaN;
   const bounded=Number.isFinite(n)?Math.max(min,Math.min(max,n)):defaults[key];
   return [key,key==='orders'?Math.round(bounded):bounded];
  }));
