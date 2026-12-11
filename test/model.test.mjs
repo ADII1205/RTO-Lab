@@ -45,3 +45,10 @@ test('fractional expected order counts reconcile and acquisition ceiling breaks 
  assert.equal(m.returnedOrders,9.25);
  assert.ok(Math.abs(calculate({...input,ads:m.maxCpa}).expected)<1e-9);
 });
+
+test('missing or malformed scenario objects fall back to defaults',()=>{
+ for(const value of [null,[],false,'invalid',Object.create({price:1})]) {
+  assert.deepEqual(normalize(value),normalize());
+  assert.deepEqual(calculate(value),calculate());
+ }
+});
