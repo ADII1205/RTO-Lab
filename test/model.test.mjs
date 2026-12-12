@@ -52,3 +52,10 @@ test('missing or malformed scenario objects fall back to defaults',()=>{
   assert.deepEqual(calculate(value),calculate());
  }
 });
+
+test('decimal costs preserve a zero percent break-even threshold',()=>{
+ const exact={price:0.3,cost:0.1,codFee:0.2,shipping:0,pack:0,ads:0,rto:0};
+ assert.equal(calculate(exact).breakEven,0);
+ assert.equal(calculate({...exact,price:0.29}).breakEven,null);
+ assert.equal(calculate({...exact,reverse:0,salvage:100}).breakEven,null);
+});
