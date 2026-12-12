@@ -18,7 +18,10 @@ export function normalize(input={}) {
 export function calculate(input={}) {
  const s=normalize(input), p=s.rto/100;
  const fixed=s.shipping+s.ads+s.pack;
- const delivered=s.price-s.cost-s.codFee-fixed;
+ // Remove cancellation noise when decimal costs exactly exhaust the price.
+ const raw=s.price-s.cost-s.codFee-fixed;
+ const tolerance=4*Number.EPSILON*(s.price+s.cost+s.codFee+fixed);
+ const delivered=Math.abs(raw)<=tolerance?0:raw;
  const returned=-s.reverse-s.cost*(1-s.salvage/100)-fixed;
  const expected=delivered*(1-p)+returned*p;
  const theoreticalBreakEven=delivered===returned?null:100*delivered/(delivered-returned);
