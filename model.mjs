@@ -27,7 +27,9 @@ export function calculate(input={}) {
  const theoreticalBreakEven=delivered===returned?null:100*delivered/(delivered-returned);
  const breakEven=theoreticalBreakEven!==null&&theoreticalBreakEven>=0&&theoreticalBreakEven<=100?theoreticalBreakEven:null;
  const maxCpa=expected+s.ads;
- return {delivered,returned,expected,monthly:expected*s.orders,breakEven,maxCpa,deliveredOrders:s.orders*(1-p),returnedOrders:s.orders*p};
+ // Only delivered orders collect the selling price.
+ const breakEvenPrice=p===1?null:s.cost+s.codFee+fixed-returned*p/(1-p);
+ return {delivered,returned,expected,monthly:expected*s.orders,breakEven,maxCpa,breakEvenPrice,deliveredOrders:s.orders*(1-p),returnedOrders:s.orders*p};
 }
 export function sensitivity(input={}) {
  const s=normalize(input);

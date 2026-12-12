@@ -29,8 +29,8 @@ function render(){
  $('insight').textContent=m.breakEven===null
  ? 'No unique break-even point in the 0–100% range at these settings.'
  : `The current model ${m.expected < -1e-9?'loses':m.expected>1e-9?'earns':'breaks even at'} ${money(Math.abs(m.expected))} per dispatch at ${s.rto}% returns.`;
- const audit=[['Contribution on delivery',m.delivered],['Contribution on return',m.returned],['Max acquisition cost before losses',m.maxCpa]];
- $('audit').innerHTML=audit.map(([label,v])=>`<div><dt>${label}</dt><dd>${money(v)}</dd></div>`).join('');
+ const audit=[['Contribution on delivery',m.delivered],['Contribution on return',m.returned],['Max acquisition cost before losses',m.maxCpa],['Break-even selling price',m.breakEvenPrice]];
+ $('audit').innerHTML=audit.map(([label,v])=>`<div><dt>${label}</dt><dd>${v===null?'No deliveries':money(v)}</dd></div>`).join('');
  $('sensitivity').innerHTML=rows.map(r=>`<tr><th scope="row">${r.rate}%</th><td>${money(r.expected)}</td><td>${money(r.monthly)}</td></tr>`).join('');
  showChart(m);
 }

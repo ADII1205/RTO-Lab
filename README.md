@@ -24,6 +24,7 @@ Open http://localhost:8000. Select **Stress test** to compare the same base sell
 | Shared dispatch cost | Forward freight + packing + acquisition cost |
 | Delivered contribution | Selling price − product cost − COD fee − shared dispatch cost |
 | Returned contribution | −reverse freight − unrecoverable product cost − shared dispatch cost |
+| Break-even selling price | Delivery costs plus the loss per return × returned orders ÷ delivered orders. Undefined at 100% returns. |
 | Expected contribution | Delivered × (1 − RTO rate) + returned × RTO rate |
 | Monthly contribution | Expected contribution × monthly dispatches |
 | Break-even RTO | Delivered ÷ (delivered − returned), shown only if the result is between 0% and 100% |

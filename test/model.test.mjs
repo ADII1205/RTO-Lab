@@ -59,3 +59,12 @@ test('decimal costs preserve a zero percent break-even threshold',()=>{
  assert.equal(calculate({...exact,price:0.29}).breakEven,null);
  assert.equal(calculate({...exact,reverse:0,salvage:100}).breakEven,null);
 });
+
+test('break-even selling price offsets return costs at each deliverable rate',()=>{
+ for(const rto of [0,10,35,50,99,99.5]){
+  const price=calculate({rto}).breakEvenPrice;
+  assert.ok(Math.abs(calculate({rto,price}).expected)<1e-8);
+ }
+ assert.equal(calculate({rto:0}).breakEvenPrice,417);
+ assert.equal(calculate({rto:100}).breakEvenPrice,null);
+});
