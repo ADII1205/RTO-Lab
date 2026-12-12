@@ -1,9 +1,15 @@
-import {readScenario,defaults,fields,calculate,normalize,sensitivity} from './model.mjs';
+import {compareScenarios,readScenario,defaults,fields,calculate,normalize,sensitivity} from './model.mjs';
 const $=id=>document.getElementById(id);
 const money=v=>new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:2}).format(Math.abs(v)<1e-9?0:v);
 const presets={base:defaults,better:{...defaults,rto:20,ads:95,reverse:60},stress:{...defaults,rto:55,ads:150,reverse:85}};
 $('inputs').innerHTML=fields.map(([key,name,unit,min,max])=>`<label for="${key}"><span>${name}</span><span class="inputbox"><input id="${key}" name="${key}" type="number" min="${min}" max="${max}" step="${key==='orders'?1:'any'}"><span aria-hidden="true">${unit}</span></span></label>`).join('');
-let s=defaults, rows=[];
+let s=defaults, rows=[], reference=null;
+$('pin').onclick=()=>{
+ reference=reference ? null : {...s};
+ $('pin').setAttribute('aria-pressed',String(Boolean(reference)));
+ $('pin').textContent=reference?'Clear comparison':'Pin scenario for comparison';
+ render();
+};
 function showChart(m) {
  const width=660,height=230,left=88,right=22,top=16,bottom=194;
  const values=rows.map(row=>row.expected);
@@ -32,6 +38,11 @@ function render(){
  const audit=[['Contribution on delivery',m.delivered],['Contribution on return',m.returned],['Max acquisition cost before losses',m.maxCpa],['Break-even selling price',m.breakEvenPrice]];
  $('audit').innerHTML=audit.map(([label,v])=>`<div><dt>${label}</dt><dd>${v===null?'No deliveries':money(v)}</dd></div>`).join('');
  $('sensitivity').innerHTML=rows.map(r=>`<tr><th scope="row">${r.rate}%</th><td>${money(r.expected)}</td><td>${money(r.monthly)}</td></tr>`).join('');
+ if(reference){
+  const diff=compareScenarios(s,reference);
+  const signed=n=>(n>1e-9?'+':'')+money(n);
+  $('comparison').textContent='Change from pinned scenario ('+reference.orders+' dispatches, '+reference.rto+'% returns) · '+signed(diff.expected)+' per dispatch · '+signed(diff.monthly)+' monthly';
+ }else $('comparison').textContent='';
  showChart(m);
 }
 function load(preset,inputs=presets[preset]){

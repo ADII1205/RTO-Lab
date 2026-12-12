@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readScenario,calculate,normalize,sensitivity} from '../model.mjs';
+import {compareScenarios,readScenario,calculate,normalize,sensitivity} from '../model.mjs';
 
 test('models delivered margin and irreversible RTO costs separately',()=>{
  const m=calculate({orders:100,rto:50,salvage:80});
@@ -76,4 +76,14 @@ test('restore trusted inputs from a scenario and disregard stale computed rows',
  for(const bad of [csv+'input,ads,10,',csv.replace('input,ads,0,',''),csv.replace('33.5','103'),csv.replace('18,','18.5,'),csv.replace('33.5','NaN'),'random']){
   assert.throws(()=>readScenario(bad));
  }
+});
+
+test('comparison distinguishes changes in volume from changes in unit margin',()=>{
+ const base=normalize();
+ const doubled=compareScenarios({...base,orders:base.orders*2},base);
+ assert.equal(doubled.expected,0);
+ assert.equal(doubled.monthly,calculate(base).monthly);
+ const higherCost=compareScenarios({...base,ads:base.ads+5},base);
+ assert.ok(Math.abs(higherCost.expected+5)<1e-9);
+ assert.ok(Math.abs(higherCost.monthly+500)<1e-9);
 });
