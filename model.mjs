@@ -59,3 +59,8 @@ export function readScenario(csv){
  for(const [key,value] of inputs) if(result[key]!==value) throw Error('Out-of-range input for '+key+'.');
  return result;
 }
+
+export function compareScenarios(current,reference){
+ const now=calculate(current), before=calculate(reference);
+ return {monthly:now.monthly-before.monthly,expected:now.expected-before.expected};
+}
