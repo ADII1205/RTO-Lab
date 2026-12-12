@@ -1,4 +1,4 @@
-import {defaults,fields,calculate,normalize,sensitivity} from './model.mjs';
+import {readScenario,defaults,fields,calculate,normalize,sensitivity} from './model.mjs';
 const $=id=>document.getElementById(id);
 const money=v=>new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:2}).format(Math.abs(v)<1e-9?0:v);
 const presets={base:defaults,better:{...defaults,rto:20,ads:95,reverse:60},stress:{...defaults,rto:55,ads:150,reverse:85}};
@@ -34,8 +34,9 @@ function render(){
  $('sensitivity').innerHTML=rows.map(r=>`<tr><th scope="row">${r.rate}%</th><td>${money(r.expected)}</td><td>${money(r.monthly)}</td></tr>`).join('');
  showChart(m);
 }
-function load(preset){
- s=presets[preset];
+function load(preset,inputs=presets[preset]){
+ $('import-status').textContent='';
+ s=inputs;
  for(const [key] of fields) $(key).value=s[key];
  document.querySelectorAll('[data-preset]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.preset===preset)));
  render();
@@ -58,4 +59,22 @@ $('export').addEventListener('click',()=>{
  const a=document.createElement('a');a.href=url;a.download='rto-lab-scenario.csv';
  a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 });
+$('restore').onclick=()=>$('scenario').click();
+$('scenario').onchange=async event=>{
+ const input=event.target,file=input.files[0];
+ if(!file) return;
+ $('restore').disabled=true;
+ try{
+  if(file.size>100000) throw Error('Scenario exceeds 100 KB.');
+  const next=readScenario(await file.text());
+  if(!confirm('Replace current inputs with this scenario?')) return;
+  load(null,next);
+  $('import-status').textContent='Scenario loaded. Metrics recalculated.';
+ }catch(error){
+  $('import-status').textContent=error.message+' Current inputs retained.';
+ }finally{
+  input.value='';
+  $('restore').disabled=false;
+ }
+};
 load('base');

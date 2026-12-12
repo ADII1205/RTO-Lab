@@ -35,3 +35,27 @@ export function sensitivity(input={}) {
  const s=normalize(input);
  return Array.from({length:11},(_,i)=>({rate:i*10,...calculate({...s,rto:i*10})}));
 }
+
+// Read only the numeric input rows produced by the scenario exporter.
+// Derived rows may belong to an older model and are always recalculated.
+export function readScenario(csv){
+ const [header,...rows]=csv.replace(/^\uFEFF/,'').split(/\r?\n/);
+ if(header!=='kind,key,value,monthly_inr') throw Error('Select an RTO Lab scenario CSV.');
+ const inputs=new Map();
+ for(const row of rows){
+  if(!row || /^(metric|sensitivity),/.test(row)) continue;
+  const parts=row.split(',');
+  const [kind,key,raw]=parts;
+  if(parts.length!==4 || kind!=='input' || parts[3]!=='' || !Object.hasOwn(defaults,key) || inputs.has(key)){
+   throw Error('Unexpected or duplicate input row.');
+  }
+  if(!/^(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(raw) || !Number.isFinite(Number(raw))){
+   throw Error('Invalid number for '+key+'.');
+  }
+  inputs.set(key,Number(raw));
+ }
+ if(inputs.size!==fields.length) throw Error('The scenario is missing inputs.');
+ const result=normalize(Object.fromEntries(inputs));
+ for(const [key,value] of inputs) if(result[key]!==value) throw Error('Out-of-range input for '+key+'.');
+ return result;
+}
