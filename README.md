@@ -15,7 +15,7 @@ npm test
 npm run dev
 ```
 
-Open http://localhost:8000. Select **Stress test** to compare the same base selling price with higher return and advertising costs. Open the sensitivity values and export a CSV to audit the full scenario. No installation, credentials, trackers, service calls, or backend are needed.
+Open http://localhost:8000. Select **Stress test** to compare the same base selling price with higher return and advertising costs. Open the sensitivity values and export a CSV to audit the full scenario. Use **Import scenario CSV** to reopen a saved export. The app validates the inputs before replacing them and recalculates all metrics locally. No installation, credentials, trackers, service calls, or backend are needed.
 
 ## How the model works
 

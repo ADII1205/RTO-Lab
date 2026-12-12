@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {calculate,normalize,sensitivity} from '../model.mjs';
+import {readScenario,calculate,normalize,sensitivity} from '../model.mjs';
 
 test('models delivered margin and irreversible RTO costs separately',()=>{
  const m=calculate({orders:100,rto:50,salvage:80});
@@ -67,4 +67,13 @@ test('break-even selling price offsets return costs at each deliverable rate',()
  }
  assert.equal(calculate({rto:0}).breakEvenPrice,417);
  assert.equal(calculate({rto:100}).breakEvenPrice,null);
+});
+
+test('restore trusted inputs from a scenario and disregard stale computed rows',()=>{
+ const scenario=normalize({orders:18,rto:33.5,ads:0});
+ const csv=['kind,key,value,monthly_inr',...Object.entries(scenario).map(([k,v])=>'input,'+k+','+v+','),'metric,monthly,999,',''].join('\r\n');
+ assert.deepEqual(readScenario('\uFEFF'+csv),scenario);
+ for(const bad of [csv+'input,ads,10,',csv.replace('input,ads,0,',''),csv.replace('33.5','103'),csv.replace('18,','18.5,'),csv.replace('33.5','NaN'),'random']){
+  assert.throws(()=>readScenario(bad));
+ }
 });

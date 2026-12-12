@@ -20,7 +20,10 @@
 <div class="metric"><small>BREAK-EVEN RTO</small><strong id="breakEven">—</strong></div>
 </section>
 <section class="panel analysis" aria-labelledby="risk-heading"><p class="eyebrow">02 / SENSITIVITY</p><h2 id="risk-heading">Margin under pressure</h2><p class="sub">Contribution per dispatch as return rate changes</p><div id="chart"></div><p id="insight" class="insight"></p><details><summary>View all sensitivity values</summary><table><thead><tr><th scope="col">RTO rate</th><th scope="col">Per dispatch</th><th scope="col">Monthly</th></tr></thead><tbody id="sensitivity"></tbody></table></details></section>
-<section class="panel economics"><p class="eyebrow">03 / COST AUDIT</p><h2>Outcome economics</h2><dl id="audit"></dl><p class="note">Contribution excludes overhead, GST, cash settlement delays and post-delivery refunds.</p><button type="button" id="export">Export scenario CSV ↓</button></section>
+<section class="panel economics"><p class="eyebrow">03 / COST AUDIT</p><h2>Outcome economics</h2><dl id="audit"></dl><p class="note">Contribution excludes overhead, GST, cash settlement delays and post-delivery refunds.</p><button type="button" id="export">Export scenario CSV ↓</button>
+<button type="button" id="restore">Import scenario CSV</button>
+<input id="scenario" type="file" accept=".csv,text/csv" hidden>
+<p class="note" id="import-status" role="status"></p></section>
 </div></div>
 <footer>RTO LAB <span>·</span> No API keys. No tracking. Illustrative scenarios only.</footer>
 </main><script type="module" src="./app.mjs"></script>
