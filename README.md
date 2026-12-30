@@ -17,6 +17,10 @@ npm run dev
 
 Open http://localhost:8000. Select **Stress test** to compare the same base selling price with higher return and advertising costs. Pin the current scenario before changing inputs to see how monthly contribution and per-dispatch margin change independently. The pin lasts until you clear it or reload. Open the sensitivity values and export a CSV to audit the full scenario. Use **Import scenario CSV** to reopen a saved export. The app validates the inputs before replacing them and recalculates all metrics locally. Imports are limited to 100 KB and require confirmation before replacing the current inputs; invalid files leave the current scenario unchanged. No installation, credentials, trackers, service calls, or backend are needed.
 
+## Scenario CSV format
+
+Exports use the header `kind,key,value,monthly_inr`. Rows marked `input` contain the editable model assumptions. The `metric` and `sensitivity` rows are included for review, but imports ignore those derived values and recalculate them from the validated inputs. Keep the header and all input rows intact when editing a saved scenario; missing, duplicate, malformed or out-of-range input rows are rejected.
+
 ## How the model works
 
 | Quantity | Formula |
